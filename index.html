@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>L'Oréal | Smart Routine &amp; Product Advisor</title>
+    <meta name="description" content="Browse L'Oréal brand products, select your favorites and let AI build a personalized routine." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&family=Bodoni+Moda:wght@600;700&family=Noto+Sans+Arabic:wght@400;700&family=Noto+Sans+Hebrew:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
-    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
 
@@ -19,68 +19,121 @@
     <div class="page-wrapper">
       <!------- Header / Branding ------->
       <header class="site-header">
-        <img src="img/loreal-logo.png" alt="L'Oréal Logo" class="logo" />
-        <h1 class="site-title">Smart Routine &amp; Product Advisor</h1>
+        <div class="header-top">
+          <img src="img/loreal-logo.png" alt="L'Oréal logo" class="logo" />
+
+          <!-- LevelUp: language switch (English is left to right, Arabic and Hebrew are right to left) -->
+          <div class="lang-switch">
+            <i class="fa-solid fa-globe" aria-hidden="true"></i>
+            <label for="languageSelect" class="visually-hidden" data-i18n="language">Language</label>
+            <select id="languageSelect">
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+              <option value="he">עברית</option>
+            </select>
+          </div>
+        </div>
+        <h1 class="site-title" data-i18n="title">Smart Routine &amp; Product Advisor</h1>
+        <p class="site-tagline" data-i18n="tagline">Pick your favorite products, then let AI build a routine made for you.</p>
       </header>
 
-      <!-- Category Filter -->
-      <div class="search-section">
-        <select id="categoryFilter">
-          <option value="" disabled selected>Choose a Category</option>
-          <option value="cleanser">Cleansers</option>
-          <option value="moisturizer">Moisturizers & Treatments</option>
-          <option value="haircare">Haircare</option>
-          <option value="makeup">Makeup</option>
-          <option value="hair color">Hair Color</option>
-          <option value="hair styling">Hair Styling</option>
-          <option value="men's grooming">Men's Grooming</option>
-          <option value="suncare">Suncare</option>
-          <option value="fragrance">Fragrance</option>
-        </select>
-      </div>
+      <main>
+        <!------- Search + Category Filter ------->
+        <section class="filters" aria-label="Product filters">
+          <div class="field search-field">
+            <label for="productSearch" data-i18n="searchLabel">Search products</label>
+            <div class="input-icon">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input
+                id="productSearch"
+                type="search"
+                data-i18n-placeholder="searchPlaceholder"
+                placeholder="Search by name, brand or keyword"
+                autocomplete="off"
+              />
+            </div>
+          </div>
 
-      <!-- Products Grid -->
-      <div id="productsContainer" class="products-grid"></div>
+          <div class="field category-field">
+            <label for="categoryFilter" data-i18n="categoryLabel">Category</label>
+            <select id="categoryFilter">
+              <option value="" data-cat="">All Products</option>
+              <option value="cleanser" data-cat="cleanser">Cleansers</option>
+              <option value="moisturizer" data-cat="moisturizer">Moisturizers &amp; Treatments</option>
+              <option value="skincare" data-cat="skincare">Skincare</option>
+              <option value="haircare" data-cat="haircare">Haircare</option>
+              <option value="makeup" data-cat="makeup">Makeup</option>
+              <option value="hair color" data-cat="hair color">Hair Color</option>
+              <option value="hair styling" data-cat="hair styling">Hair Styling</option>
+              <option value="men's grooming" data-cat="men's grooming">Men's Grooming</option>
+              <option value="suncare" data-cat="suncare">Suncare</option>
+              <option value="fragrance" data-cat="fragrance">Fragrance</option>
+            </select>
+          </div>
+        </section>
 
-      <!-- Selected Products -->
-      <div class="selected-products">
-        <h2>Selected Products</h2>
-        <div id="selectedProductsList"></div>
-        <button id="generateRoutine" class="generate-btn">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Routine
-        </button>
-      </div>
+        <p id="resultsInfo" class="results-info" aria-live="polite"></p>
 
-      <!------- Chat Area ------->
-      <section class="chatbox">
-        <h2>Let's Build Your Routine</h2>
-        <div id="chatWindow" class="chat-window"></div>
+        <!------- Products Grid ------->
+        <div id="productsContainer" class="products-grid"></div>
 
-        <form id="chatForm" class="chat-form">
-          <label for="userInput" class="visually-hidden">Message</label>
-          <input
-            id="userInput"
-            name="userInput"
-            type="text"
-            placeholder="Ask me about products or routines…"
-            autocomplete="off"
-            required
-          />
-          <button type="submit" id="sendBtn">
-            <i class="fa-solid fa-paper-plane"></i>
-            <span class="visually-hidden">Send</span>
+        <!------- Selected Products ------->
+        <section class="selected-products" aria-labelledby="selectedTitle">
+          <div class="selected-header">
+            <h2 id="selectedTitle">
+              <span data-i18n="selectedTitle">Selected Products</span>
+              <span id="selectedCount" class="count-badge">0</span>
+            </h2>
+            <button id="clearAll" class="link-btn" type="button" data-i18n="clearAll">Clear all</button>
+          </div>
+          <ul id="selectedProductsList" class="selected-list"></ul>
+          <button id="generateRoutine" class="generate-btn" type="button">
+            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+            <span data-i18n="generate">Generate Routine</span>
           </button>
-        </form>
-      </section>
+        </section>
+
+        <!------- Chat Area ------->
+        <section class="chatbox" aria-labelledby="chatTitle">
+          <div class="chat-head">
+            <h2 id="chatTitle" data-i18n="chatTitle">Let's Build Your Routine</h2>
+            <!-- LevelUp: live web search switch -->
+            <label class="toggle">
+              <input type="checkbox" id="webSearchToggle" checked />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span class="toggle-text" data-i18n="webSearch">Live web search</span>
+            </label>
+          </div>
+
+          <div id="chatWindow" class="chat-window" role="log" aria-live="polite"></div>
+
+          <form id="chatForm" class="chat-form">
+            <label for="userInput" class="visually-hidden" data-i18n="message">Message</label>
+            <input
+              id="userInput"
+              name="userInput"
+              type="text"
+              data-i18n-placeholder="inputPlaceholder"
+              placeholder="Ask a follow up or anything about beauty…"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="sendBtn">
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              <span class="visually-hidden" data-i18n="send">Send</span>
+            </button>
+          </form>
+        </section>
+      </main>
 
       <!------- Footer Links ------->
       <footer class="site-footer">
-        <p>&copy; 2025 L'Oréal. All rights reserved.</p>
+        <p data-i18n="footer">&copy; 2026 L'Oréal Routine Builder. A student project, not an official L'Oréal product.</p>
         <nav>
           <!-- These URLs are placeholders -->
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Use</a>
-          <a href="#">Contact</a>
+          <a href="#" data-i18n="privacy">Privacy Policy</a>
+          <a href="#" data-i18n="terms">Terms of Use</a>
+          <a href="#" data-i18n="contact">Contact</a>
         </nav>
       </footer>
     </div>
