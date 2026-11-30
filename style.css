@@ -148,7 +148,7 @@ html:lang(he) body {
   color: var(--grey);
   pointer-events: none;
 }
-.input-icon input {
+.field .input-icon input {
   width: 100%;
   padding-block: 14px;
   padding-inline: 42px 14px;
