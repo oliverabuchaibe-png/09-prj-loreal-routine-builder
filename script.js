@@ -269,7 +269,7 @@ async function loadProducts() {
 // LevelUp: search works together with the category filter
 function getVisibleProducts() {
   const category = categoryFilter.value;
-  const words = productSearch.value.trim().toLowerCase().split(/s+/).filter(Boolean);
+  const words = productSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return allProducts.filter((product) => {
     if (category && product.category !== category) return false;
     const text = [product.name, product.brand, product.category, product.description].join(" ").toLowerCase();
@@ -421,8 +421,8 @@ productSearch.addEventListener("input", renderProducts);
 function formatReply(raw) {
   const inline = (text) =>
     escapeHtml(text)
-      .replace(/[([^]]+)]((https?://[^s)]+))/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-      .replace(/**([^*]+)**/g, "<strong>$1</strong>");
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 
   const html = [];
   let list = null; // "ul" or "ol" while a list is open
@@ -431,11 +431,10 @@ function formatReply(raw) {
     list = null;
   };
 
-  raw.split("
-").forEach((line) => {
-    const bullet = line.match(/^s*[-*•]s+(.*)$/);
-    const numbered = line.match(/^s*d+[.)]s+(.*)$/);
-    const heading = line.match(/^s*#{1,4}s+(.*)$/);
+  raw.split("\n").forEach((line) => {
+    const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
+    const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    const heading = line.match(/^\s*#{1,4}\s+(.*)$/);
     if (bullet || numbered) {
       const type = numbered ? "ol" : "ul";
       if (list !== type) {
@@ -513,7 +512,7 @@ function getSources(annotations) {
   const found = new Map();
   (annotations || []).forEach((item) => {
     const cite = item && item.type === "url_citation" && item.url_citation;
-    if (cite && /^https?:///.test(cite.url) && !found.has(cite.url)) {
+    if (cite && /^https?:\/\//.test(cite.url) && !found.has(cite.url)) {
       found.set(cite.url, { url: cite.url, title: cite.title });
     }
   });
@@ -521,9 +520,7 @@ function getSources(annotations) {
 }
 
 async function callWorker(useSearch) {
-  const system = SYSTEM_PROMPT + "
-
-Reply in " + LANGS[currentLang].name + ".";
+  const system = SYSTEM_PROMPT + "\n\nReply in " + LANGS[currentLang].name + ".";
   const body = { model: CHAT_MODEL, messages: [{ role: "system", content: system }, ...history], max_tokens: 1100 };
   // LevelUp: web_search tells the Worker to answer with live web results (the Worker uses OpenAI's web_search tool)
   if (useSearch) body.web_search = true;
@@ -594,12 +591,9 @@ generateBtn.addEventListener("click", () => {
     description: product.description,
   }));
   const content =
-    "Build my personalized routine using ONLY these selected products (JSON):
-" +
+    "Build my personalized routine using ONLY these selected products (JSON):\n" +
     JSON.stringify(data, null, 2) +
-    "
-
-Give the steps in order, when to use each product (morning, evening or both), how often, and one or two quick tips.";
+    "\n\nGive the steps in order, when to use each product (morning, evening or both), how often, and one or two quick tips.";
   sendToAI(t("generateBubble", { n: selected.length }), content);
 });
 
